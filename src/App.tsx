@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useRef } from "react";
 import { Route, Switch, useLocation } from "wouter";
 import { Analytics } from "@vercel/analytics/react";
 import Home from "@/pages/home";
+import { CartProvider } from "@/lib/cart";
+import { CartDock } from "@/components/cart-dock";
 import { CategoryPage, ProductPage, ProductsPage } from "@/pages/catalog";
 import CompanyPage from "@/pages/company";
 
@@ -78,7 +80,7 @@ function RouteTransitionManager() {
 
 export default function App() {
   return (
-    <>
+    <CartProvider>
       <RouteTransitionManager />
       <Switch>
         <Route path="/" component={Home} />
@@ -110,7 +112,8 @@ export default function App() {
       </Switch>
       {/* Vercel Web Analytics — no-ops outside Vercel's environment (e.g. local
           dev), auto-activates once deployed on the client's Vercel account. */}
+      <CartDock />
       <Analytics />
-    </>
+    </CartProvider>
   );
 }

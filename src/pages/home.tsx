@@ -20,7 +20,6 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const climberRef = useRef<HTMLDivElement>(null);
-  const [pastHero, setPastHero] = useState(false);
 
   useSEO({
     title: "Cliffhanger — Climbing Equipments & Outdoor Gears",
@@ -81,24 +80,6 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Mobile-only floating WhatsApp button, shown once the visitor has scrolled past
-  // the hero's own CTAs so it doesn't compete with them above the fold.
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      setPastHero(window.scrollY > window.innerHeight * 0.9);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   const heroText = "MADE FOR THE VERTICAL";
 
@@ -466,19 +447,6 @@ export default function Home() {
         </footer>
       </div>
 
-      {/* Floating WhatsApp button — mobile only, appears once past the hero's own
-          CTAs so it doesn't compete with them, hidden while the product modal is open */}
-      {pastHero && (
-        <a
-          href={CONTACT.whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Contact us on WhatsApp"
-          className="sm:hidden fixed bottom-4 right-4 z-40 flex items-center justify-center w-14 h-14 bg-primary text-black border border-black active:scale-95 transition-transform shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
-        >
-          <WhatsAppIcon className="w-7 h-7" />
-        </a>
-      )}
 
     </div>
   );

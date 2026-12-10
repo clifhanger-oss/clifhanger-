@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "wouter";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, LayoutGrid, MessageCircle, ShoppingBag } from "lucide-react";
 import { CONTACT } from "@/lib/contact";
 import { ColorGallery } from "@/components/color-gallery";
+import { useCart } from "@/lib/cart";
 import {
   CATEGORY_ORDER,
   PRODUCTS,
@@ -62,6 +63,34 @@ function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+function AddToCartButton({ product, compact = false }: { product: Product; compact?: boolean }) {
+  const { add } = useCart();
+  const [added, setAdded] = useState(false);
+  const timer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        add(product);
+        setAdded(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setAdded(false), 1500);
+      }}
+      aria-label={`Add ${product.name} to cart`}
+      className={
+        compact
+          ? `flex min-h-11 w-full items-center justify-center gap-2 border-t border-border font-mono text-[10px] uppercase tracking-widest transition-colors sm:text-[11px] ${added ? "bg-primary text-black" : "text-gray-200 hover:bg-primary hover:text-black"}`
+          : `inline-flex items-center gap-3 border px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest transition-colors ${added ? "border-primary bg-primary text-black" : "border-primary text-primary hover:bg-primary hover:text-black"}`
+      }
+    >
+      {added ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+      <span aria-live="polite">{added ? "Added" : "Add to cart"}</span>
+    </button>
+  );
+}
+
 function ProductCard({ product }: { product: Product }) {
   const href = `/products/${productSlug(product)}`;
   const hasGallery = !!(product.colorImages && product.colorImages.length > 1);
@@ -96,25 +125,17 @@ function ProductCard({ product }: { product: Product }) {
     </div>
   );
 
-  // Gallery products: the image is its own swipeable region (a Link can't
-  // wrap it — the gallery's dot indicators are buttons, and a button inside
-  // an anchor is invalid/inaccessible), so only the footer is the link.
-  if (hasGallery) {
-    return (
-      <div className="group flex flex-col overflow-hidden border border-border bg-[hsl(0_0%_4%)] hover:border-primary transition-colors">
-        {imageBlock}
-        <Link href={href} className="contents">
-          {detailsFooter}
-        </Link>
-      </div>
-    );
-  }
-
+  // The image is its own region (the color gallery's dot indicators are
+  // buttons, and a button inside an anchor is invalid/inaccessible), the footer
+  // is the product link, and "Add to cart" sits below as a sibling button.
   return (
-    <Link href={href} className="group flex flex-col overflow-hidden border border-border bg-[hsl(0_0%_4%)] hover:border-primary transition-colors">
-      {imageBlock}
-      {detailsFooter}
-    </Link>
+    <div className="group flex flex-col overflow-hidden border border-border bg-[hsl(0_0%_4%)] hover:border-primary transition-colors">
+      {hasGallery ? imageBlock : <Link href={href} className="block">{imageBlock}</Link>}
+      <Link href={href} className="contents">
+        {detailsFooter}
+      </Link>
+      <AddToCartButton product={product} compact />
+    </div>
   );
 }
 
@@ -145,14 +166,23 @@ function CategorySwitcher({ activeCategory }: { activeCategory?: string }) {
         aria-expanded={open}
         aria-controls="category-list"
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 px-3 text-left font-mono text-[11px] uppercase tracking-widest sm:hidden"
+        className="flex min-h-14 w-full items-center justify-between gap-3 bg-primary px-4 text-left font-mono text-xs font-bold uppercase tracking-widest text-black active:bg-white sm:hidden"
       >
-        <span className="truncate"><span className="text-gray-500">Category </span><span className="text-primary">{activeCategory ?? "All gear"}</span></span>
-        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-gray-300 transition-transform ${open ? "rotate-180" : ""}`} />
+        <span className="flex min-w-0 items-center gap-3">
+          <LayoutGrid aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-[9px] font-normal tracking-[0.2em] text-black/60">Shop by category</span>
+            <span className="block truncate">{activeCategory ?? "All gear"}</span>
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 border-2 border-black px-2.5 py-1.5 text-[10px]">
+          {open ? "Close" : "Change"}
+          <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
       </button>
       <ul
         id="category-list"
-        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto border-b border-border bg-black p-3 shadow-[0_18px_28px_hsl(0_0%_0%/0.7)] sm:static sm:flex sm:max-h-none sm:flex-wrap sm:overflow-visible sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto border-b-4 border-primary bg-black p-3 shadow-[0_18px_28px_hsl(0_0%_0%/0.7)] sm:static sm:flex sm:max-h-none sm:flex-wrap sm:overflow-visible sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
       >
         <li className="col-span-2 sm:col-span-1">
           <Link href="/products" onClick={() => setOpen(false)} aria-current={!activeCategory ? "page" : undefined} className={chip(!activeCategory)}>
@@ -293,9 +323,12 @@ export function ProductPage({ slug }: { slug: string }) {
               </div>
             )}
 
-            <a href={waHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-3 bg-primary px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-black hover:bg-white">
-              <MessageCircle className="h-5 w-5" /> Ask about availability
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <AddToCartButton product={product} />
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 bg-primary px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-black hover:bg-white">
+                <MessageCircle className="h-5 w-5" /> Ask about availability
+              </a>
+            </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-widest text-gray-500">
               <span>Rating · {product.rating}</span>
