@@ -1,6 +1,6 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "wouter";
-import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import { CONTACT } from "@/lib/contact";
 import { ColorGallery } from "@/components/color-gallery";
 import {
@@ -119,40 +119,57 @@ function ProductCard({ product }: { product: Product }) {
 }
 
 function CategorySwitcher({ activeCategory }: { activeCategory?: string }) {
+  const [open, setOpen] = useState(false);
   const categories = CATEGORY_ORDER.filter((category) => productsInCategory(category).length);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const chip = (active: boolean) =>
+    `flex min-h-11 items-center justify-between gap-2 border px-3 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors sm:px-4 ${active ? "border-primary bg-primary text-black" : "border-border text-gray-300 hover:border-primary hover:text-primary"}`;
+  const count = (active: boolean) => (active ? "text-black/60" : "text-gray-500");
+
+  // Phones: one slim sticky bar ("Category: Helmets v") that opens a 2-column
+  // tap grid — every category visible at once, no sideways swiping. sm+: the
+  // same links as an inline wrapping row. The links are real anchors in the
+  // DOM in every state (only hidden with CSS), so the URLs and crawlable
+  // internal linking are identical to before.
   return (
-    <nav aria-label="Switch product category" className="sticky top-[57px] z-40 mt-6 -mx-3 border-y border-border bg-black/95 py-3 shadow-[0_8px_18px_hsl(0_0%_0%/0.6)] backdrop-blur-md sm:top-[65px] sm:mx-0">
-      <div className="relative">
-        <div className="overflow-x-auto px-3 sm:px-0">
-          <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-            <li>
-              <Link
-                href="/products"
-                aria-current={!activeCategory ? "page" : undefined}
-                className={`flex min-h-11 items-center border px-4 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors ${!activeCategory ? "border-primary bg-primary text-black" : "border-border text-gray-300 hover:border-primary hover:text-primary"}`}
-              >
-                All gear <span className={`ml-2 ${!activeCategory ? "text-black/60" : "text-gray-500"}`}>{PRODUCTS.length}</span>
+    <nav aria-label="Switch product category" className="sticky top-[57px] z-40 mt-6 -mx-3 border-y border-border bg-black/95 shadow-[0_8px_18px_hsl(0_0%_0%/0.6)] backdrop-blur-md sm:top-[65px] sm:mx-0 sm:py-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="category-list"
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-3 text-left font-mono text-[11px] uppercase tracking-widest sm:hidden"
+      >
+        <span className="truncate"><span className="text-gray-500">Category </span><span className="text-primary">{activeCategory ?? "All gear"}</span></span>
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-gray-300 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <ul
+        id="category-list"
+        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[65vh] grid-cols-2 gap-2 overflow-y-auto border-b border-border bg-black p-3 shadow-[0_18px_28px_hsl(0_0%_0%/0.7)] sm:static sm:flex sm:max-h-none sm:flex-wrap sm:overflow-visible sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+      >
+        <li className="col-span-2 sm:col-span-1">
+          <Link href="/products" onClick={() => setOpen(false)} aria-current={!activeCategory ? "page" : undefined} className={chip(!activeCategory)}>
+            <span>All gear</span><span className={count(!activeCategory)}>{PRODUCTS.length}</span>
+          </Link>
+        </li>
+        {categories.map((category) => {
+          const active = category === activeCategory;
+          return (
+            <li key={category}>
+              <Link href={`/categories/${categorySlug(category)}`} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`${chip(active)} h-full`}>
+                <span className="leading-tight">{category}</span><span className={count(active)}>{productsInCategory(category).length}</span>
               </Link>
             </li>
-            {categories.map((category) => {
-              const active = category === activeCategory;
-              return (
-                <li key={category}>
-                  <Link
-                    href={`/categories/${categorySlug(category)}`}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center border px-4 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors ${active ? "border-primary bg-primary text-black" : "border-border text-gray-300 hover:border-primary hover:text-primary"}`}
-                  >
-                    {category} <span className={`ml-2 ${active ? "text-black/60" : "text-gray-500"}`}>{productsInCategory(category).length}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black/95 to-transparent sm:hidden" />
-        <span className="sr-only">Swipe horizontally to browse more categories.</span>
-      </div>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
