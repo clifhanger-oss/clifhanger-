@@ -67,7 +67,7 @@ function ProductCard({ product }: { product: Product }) {
   const hasGallery = !!(product.colorImages && product.colorImages.length > 1);
 
   const imageBlock = (
-    <div className="aspect-square bg-black p-6">
+    <div className="aspect-square bg-black p-3 sm:p-6">
       {hasGallery ? (
         <ColorGallery images={product.colorImages!} productName={product.name} compact />
       ) : (
@@ -85,11 +85,12 @@ function ProductCard({ product }: { product: Product }) {
   );
 
   const detailsFooter = (
-    <div className="border-t border-border p-5">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-primary">{product.category}</p>
-      <h2 className="mt-2 text-xl font-bold uppercase tracking-tight">{product.name}</h2>
-      <p className="mt-3 font-mono text-xs text-gray-400">{product.certification ?? product.rating}</p>
-      <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-gray-300 group-hover:text-primary">
+    <div className="flex flex-1 flex-col border-t border-border p-2.5 sm:p-5">
+      <p className="truncate font-mono text-[9px] uppercase tracking-wider text-primary sm:text-[10px] sm:tracking-widest">{product.category}</p>
+      <h2 className="mt-1 line-clamp-2 text-sm font-bold uppercase leading-tight tracking-tight sm:mt-2 sm:text-xl">{product.name}</h2>
+      <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-gray-400 sm:mt-3 sm:line-clamp-3 sm:text-xs">{product.description}</p>
+      <p className="mt-auto truncate pt-2 font-mono text-[10px] text-gray-500 sm:pt-3 sm:text-xs">{product.certification ?? product.rating}</p>
+      <span className="mt-3 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-gray-300 group-hover:text-primary sm:inline-flex">
         Product details <ArrowRight className="h-3.5 w-3.5" />
       </span>
     </div>
@@ -120,9 +121,9 @@ function ProductCard({ product }: { product: Product }) {
 function CategorySwitcher({ activeCategory }: { activeCategory?: string }) {
   const categories = CATEGORY_ORDER.filter((category) => productsInCategory(category).length);
   return (
-    <nav aria-label="Switch product category" className="sticky top-[57px] z-40 mt-10 -mx-6 border-y border-border bg-black/95 py-3 shadow-[0_8px_18px_hsl(0_0%_0%/0.6)] backdrop-blur-md sm:top-[65px] sm:mx-0">
+    <nav aria-label="Switch product category" className="sticky top-[57px] z-40 mt-6 -mx-3 border-y border-border bg-black/95 py-3 shadow-[0_8px_18px_hsl(0_0%_0%/0.6)] backdrop-blur-md sm:top-[65px] sm:mx-0">
       <div className="relative">
-        <div className="overflow-x-auto px-6 sm:px-0">
+        <div className="overflow-x-auto px-3 sm:px-0">
           <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
             <li>
               <Link
@@ -180,7 +181,7 @@ export function ProductsPage() {
 
   useSEO({ title: "Climbing Equipment & Outdoor Gear | Cliffhanger", description: `Browse ${PRODUCTS.length} climbing products in Lebanon: ropes, carabiners, belay devices, helmets, shoes and certified outdoor gear.`, path: "/products" });
   const schema = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE_URL}/products#webpage`, name: "Cliffhanger climbing equipment catalog", url: `${SITE_URL}/products`, mainEntity: { "@type": "ItemList", numberOfItems: PRODUCTS.length, itemListElement: PRODUCTS.map((product, position) => ({ "@type": "ListItem", position: position + 1, url: `${SITE_URL}/products/${productSlug(product)}`, name: product.name })) } };
-  return <Layout><JsonLd value={schema} /><main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-6 py-16 md:py-24"><p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">Cliffhanger catalog</p><h1 className="mt-4 text-5xl font-bold uppercase tracking-tighter md:text-7xl">Climbing equipment<br />& outdoor gear</h1><p className="mt-7 max-w-3xl font-mono text-sm leading-relaxed text-gray-300">Browse {PRODUCTS.length} certified climbing and outdoor products selected for climbers in Lebanon. Choose a category or open any product for specifications and an enquiry link.</p><CategorySwitcher /><div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><label className="flex max-w-md flex-1 flex-col gap-2 font-mono text-xs uppercase tracking-widest text-gray-300">Search gear<input type="search" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="e.g. rope, helmet, belay" className="min-h-11 border border-border bg-black px-4 font-mono text-sm normal-case tracking-normal text-white placeholder:text-gray-500 focus:border-primary" /></label><p role="status" aria-live="polite" className="font-mono text-xs uppercase tracking-widest text-primary">Showing {filteredProducts.length} of {PRODUCTS.length} products</p></div><div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div>{filteredProducts.length === 0 && <p className="mt-10 border border-border p-6 font-mono text-sm text-gray-300">No gear matches “{query}”. Try a product type, category, or feature.</p>}</main></Layout>;
+  return <Layout><JsonLd value={schema} /><main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-3 py-8 sm:px-6 sm:py-16 md:py-24"><p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">Cliffhanger catalog</p><h1 className="mt-3 text-3xl font-bold uppercase tracking-tighter sm:mt-4 sm:text-5xl md:text-7xl">Climbing equipment<br />& outdoor gear</h1><p className="mt-7 max-w-3xl font-mono text-sm leading-relaxed text-gray-300">Browse {PRODUCTS.length} certified climbing and outdoor products selected for climbers in Lebanon. Choose a category or open any product for specifications and an enquiry link.</p><CategorySwitcher /><div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><label className="flex max-w-md flex-1 flex-col gap-2 font-mono text-xs uppercase tracking-widest text-gray-300">Search gear<input type="search" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="e.g. rope, helmet, belay" className="min-h-11 border border-border bg-black px-4 font-mono text-sm normal-case tracking-normal text-white placeholder:text-gray-500 focus:border-primary" /></label><p role="status" aria-live="polite" className="font-mono text-xs uppercase tracking-widest text-primary">Showing {filteredProducts.length} of {PRODUCTS.length} products</p></div><div className="mt-10 grid grid-cols-2 gap-2.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div>{filteredProducts.length === 0 && <p className="mt-10 border border-border p-6 font-mono text-sm text-gray-300">No gear matches “{query}”. Try a product type, category, or feature.</p>}</main></Layout>;
 }
 
 export function CategoryPage({ slug }: { slug: string }) {
@@ -189,7 +190,7 @@ export function CategoryPage({ slug }: { slug: string }) {
   useSEO({ title: category ? `${category} | Climbing Gear | Cliffhanger` : "Category Not Found | Cliffhanger", description: category ? `Browse ${products.length} ${category.toLowerCase()} products from Cliffhanger, Lebanon's climbing equipment specialist.` : "This product category could not be found.", path: `/categories/${slug}`, noindex: !category });
   if (!category) return <Layout><main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-24"><h1 className="text-4xl font-bold uppercase">Category not found</h1><Link href="/products" className="mt-8 inline-flex items-center gap-2 text-primary"><ArrowLeft className="h-4 w-4" /> Browse catalog</Link></main></Layout>;
   const schema = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE_URL}/categories/${slug}#webpage`, name: `${category} | Cliffhanger`, url: `${SITE_URL}/categories/${slug}`, mainEntity: { "@type": "ItemList", numberOfItems: products.length, itemListElement: products.map((product, position) => ({ "@type": "ListItem", position: position + 1, url: `${SITE_URL}/products/${productSlug(product)}`, name: product.name })) } };
-  return <Layout><JsonLd value={schema} /><main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-6 py-16 md:py-24"><Link href="/products" className="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-gray-400 hover:text-primary"><ArrowLeft className="h-4 w-4" /> All gear</Link><p className="mt-10 font-mono text-xs uppercase tracking-[0.25em] text-primary">Cliffhanger category</p><h1 className="mt-4 text-5xl font-bold uppercase tracking-tighter md:text-7xl">{category}</h1><p role="status" aria-live="polite" className="mt-6 max-w-2xl font-mono text-sm leading-relaxed text-gray-300">Showing {products.length} {category.toLowerCase()} products. Review each product page for its manufacturer specifications, certification details, and availability enquiry.</p><CategorySwitcher activeCategory={category} /><div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div></main></Layout>;
+  return <Layout><JsonLd value={schema} /><main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-3 py-8 sm:px-6 sm:py-16 md:py-24"><Link href="/products" className="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-gray-400 hover:text-primary"><ArrowLeft className="h-4 w-4" /> All gear</Link><p className="mt-10 font-mono text-xs uppercase tracking-[0.25em] text-primary">Cliffhanger category</p><h1 className="mt-3 text-3xl font-bold uppercase tracking-tighter sm:mt-4 sm:text-5xl md:text-7xl">{category}</h1><p role="status" aria-live="polite" className="mt-6 max-w-2xl font-mono text-sm leading-relaxed text-gray-300">Showing {products.length} {category.toLowerCase()} products. Review each product page for its manufacturer specifications, certification details, and availability enquiry.</p><CategorySwitcher activeCategory={category} /><div className="mt-14 grid grid-cols-2 gap-2.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div></main></Layout>;
 }
 
 export function ProductPage({ slug }: { slug: string }) {
